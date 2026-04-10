@@ -1,0 +1,315 @@
+===============================================
+DATA STRUCTURES AND ALGORITHMS LAB PRACTICALS
+Simplified Algorithms + Explanations (All 11)
+===============================================
+
+-----------------------------------------------
+1️⃣ PRACTICAL 1 — LINEAR SEARCH
+-----------------------------------------------
+Algorithm: linearSearch()
+1. Start
+2. Input array elements and key to search
+3. Repeat for each element in array
+   - If element == key → print "Found" and exit
+4. If not found → print "Not Found"
+5. Stop
+
+Program Explanation:
+Linear Search checks every element one by one until the key is found.
+It works on unsorted data.
+Time Complexity: O(n)
+
+-----------------------------------------------
+2️⃣ PRACTICAL 2 — BINARY SEARCH
+-----------------------------------------------
+Algorithm: binarySearch()
+1. Start
+2. Input sorted array and key
+3. Set low = 0, high = n-1
+4. While low <= high:
+   - mid = (low + high) / 2
+   - If arr[mid] == key → print "Found"
+   - Else if arr[mid] > key → high = mid - 1
+   - Else → low = mid + 1
+5. If not found → print "Not Found"
+6. Stop
+
+Program Explanation:
+Binary Search divides the list in half each time and searches only in the half that may contain the key.
+Works only on sorted data.
+Time Complexity: O(log n)
+
+-----------------------------------------------
+3️⃣ PRACTICAL 3 — BUBBLE SORT
+-----------------------------------------------
+Algorithm: bubbleSort()
+1. Start
+2. Repeat i = 0 to n-1
+   - Repeat j = 0 to n-i-1
+     - If arr[j] > arr[j+1] → swap them
+3. Stop
+
+Program Explanation:
+Bubble Sort repeatedly compares and swaps adjacent elements to move larger elements to the end.
+Time Complexity: O(n²)
+
+-----------------------------------------------
+4️⃣ PRACTICAL 4 — SELECTION SORT
+-----------------------------------------------
+Algorithm: selectionSort()
+1. Start
+2. Repeat i = 0 to n-1
+   - Set min = i
+   - Repeat j = i+1 to n
+     - If arr[j] < arr[min] → min = j
+   - Swap arr[i] and arr[min]
+3. Stop
+
+Program Explanation:
+Selection Sort finds the smallest element and places it at the correct position in each pass.
+Time Complexity: O(n²)
+
+-----------------------------------------------
+5️⃣ PRACTICAL 5 — INSERTION SORT
+-----------------------------------------------
+Algorithm: insertionSort()
+1. Start
+2. Repeat i = 1 to n-1
+   - key = arr[i]
+   - j = i-1
+   - While j >= 0 and arr[j] > key
+       - arr[j+1] = arr[j]
+       - j--
+   - arr[j+1] = key
+3. Stop
+
+Program Explanation:
+Insertion Sort inserts each element into its correct position among previously sorted elements.
+Time Complexity: O(n²)
+
+-----------------------------------------------
+6️⃣ PRACTICAL 6 — MERGE SORT
+-----------------------------------------------
+Algorithm: mergeSort()
+1. Start
+2. If low < high:
+   - mid = (low + high)/2
+   - mergeSort(low, mid)
+   - mergeSort(mid+1, high)
+   - merge(low, mid, high)
+3. Stop
+
+Algorithm: merge()
+1. Copy two halves into temp arrays
+2. Compare and merge elements into original array in sorted order
+3. Stop
+
+Program Explanation:
+Merge Sort divides the array into halves, sorts them recursively, and merges them back.
+Time Complexity: O(n log n)
+
+-----------------------------------------------
+7️⃣ PRACTICAL 7 — QUICK SORT
+-----------------------------------------------
+Algorithm: quickSort()
+1. Start
+2. If low < high:
+   - pivot = partition(low, high)
+   - quickSort(low, pivot-1)
+   - quickSort(pivot+1, high)
+3. Stop
+
+Algorithm: partition()
+1. Choose pivot = arr[high]
+2. i = low - 1
+3. For j = low to high-1:
+   - If arr[j] <= pivot → swap arr[++i] and arr[j]
+4. Swap arr[i+1] and arr[high]
+5. Return i+1
+
+Program Explanation:
+Quick Sort partitions the array around a pivot, then recursively sorts subarrays.
+Time Complexity: O(n log n)
+
+-----------------------------------------------
+8️⃣ PRACTICAL 8 — SINGLY LINKED LIST
+-----------------------------------------------
+Algorithm: create()
+1. Start
+2. Set head = NULL
+3. Input n (no. of nodes)
+4. Repeat for each node:
+   - Create node
+   - Input data
+   - Link at end
+5. Stop
+
+Algorithm: insert()
+1. Start
+2. Input position and data
+3. Create new node
+4. Link at given position
+5. Stop
+
+Algorithm: delete()
+1. Start
+2. Input position
+3. Traverse list
+4. Unlink and free node
+5. Stop
+
+Algorithm: reverse()
+1. Start
+2. Initialize prev=NULL, curr=head
+3. While curr != NULL:
+   - next = curr->next
+   - curr->next = prev
+   - prev = curr
+   - curr = next
+4. head = prev
+5. Stop
+
+Algorithm: concatenate()
+1. Start
+2. If first list empty → head = second list
+3. Else traverse first till end and link second list
+4. Stop
+
+Program Explanation:
+Singly Linked List uses nodes connected via pointers.
+Each function modifies node links for insert, delete, etc.
+
+-----------------------------------------------
+9️⃣ PRACTICAL 9 — DOUBLY LINKED LIST
+-----------------------------------------------
+Algorithm: create()
+1. Start
+2. Set head = NULL
+3. Create nodes with prev and next pointers
+4. Link each node both ways
+5. Stop
+
+Algorithm: insert()
+1. Input position and data
+2. Adjust prev and next links of neighboring nodes
+3. Stop
+
+Algorithm: delete()
+1. Find node by position
+2. Update prev->next and next->prev links
+3. Free node
+4. Stop
+
+Algorithm: reverse()
+1. Swap next and prev pointers of all nodes
+2. Move head to last node
+3. Stop
+
+Program Explanation:
+Doubly Linked List allows traversal in both directions using prev and next pointers.
+
+-----------------------------------------------
+🔟 PRACTICAL 10 — CIRCULAR LINKED LIST
+-----------------------------------------------
+Algorithm: create()
+1. Start
+2. Create nodes
+3. Last node’s next points to head
+4. Stop
+
+Algorithm: insert()
+1. Input position and data
+2. Adjust links accordingly
+3. Maintain circular property
+4. Stop
+
+Algorithm: delete()
+1. Find node to delete
+2. Update links, ensure circle maintained
+3. Stop
+
+Algorithm: reverse()
+1. Use 3-pointer method
+2. Maintain circular property
+3. Stop
+
+Program Explanation:
+Circular Linked List connects last node back to head for continuous traversal.
+
+-----------------------------------------------
+1️⃣1️⃣ PRACTICAL 11 — BINARY SEARCH TREE (BST)
+-----------------------------------------------
+Algorithm: insertNode()
+1. Start
+2. If tree empty → new node becomes root
+3. Else if value < root → insert in left subtree
+4. Else → insert in right subtree
+5. Stop
+
+Algorithm: inorder()
+1. Traverse left
+2. Visit root
+3. Traverse right
+
+Algorithm: preorder()
+1. Visit root
+2. Traverse left
+3. Traverse right
+
+Algorithm: postorder()
+1. Traverse left
+2. Traverse right
+3. Visit root
+
+Algorithm: searchNode()
+1. Start from root
+2. If value == root → found
+3. Else search left or right subtree
+4. Stop
+
+Program Explanation:
+BST organizes nodes so that left < root < right, allowing efficient searching and traversal.
+Time Complexity: O(log n)
+
+-----------------------------------------------
+1️⃣2️⃣ PRACTICAL 12 — GRAPH (ADJACENCY LIST + DIJKSTRA + BFS + DFS)
+-----------------------------------------------
+Algorithm: addEdge()
+1. Start
+2. Add node v to adjacency list of u
+3. For undirected graphs, add u to list of v
+4. Stop
+
+Algorithm: deleteNode()
+1. Remove all edges connected to the node
+2. Delete node from list
+3. Stop
+
+Algorithm: dijkstra()
+1. Initialize distance[] = INF
+2. Set source distance = 0
+3. Repeat for all vertices:
+   - Choose min distance unvisited vertex
+   - Update distances of adjacent vertices
+4. Stop
+
+Algorithm: BFS()
+1. Start
+2. Initialize queue, visited[]
+3. Enqueue starting node
+4. While queue not empty:
+   - Dequeue node
+   - Visit all unvisited neighbors
+   - Enqueue them
+5. Stop
+
+Algorithm: DFS()
+1. Start
+2. Mark node as visited
+3. Recursively visit all unvisited neighbors
+4. Stop
+
+Program Explanation:
+Graphs are represented using adjacency lists.
+BFS uses queue (level-wise), DFS uses recursion (depth-wise).
+Dijkstra finds shortest path using a greedy approach.

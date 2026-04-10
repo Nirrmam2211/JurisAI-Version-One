@@ -1,0 +1,455 @@
+===== bfs.c =====
+
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct AdjNode{ int dest; struct AdjNode* next; } AdjNode;
+
+typedef struct Vertex{ int id; AdjNode* head; struct Vertex* next; } Vertex;
+
+Vertex* find_vertex(Vertex* g, int id){ while(g){ if(g->id==id) return g; g=g->next; } return NULL; }
+
+Vertex* add_vertex(Vertex* g, int id){ if(find_vertex(g,id)) return g; Vertex* v = malloc(sizeof(Vertex)); v->id=id; v->head=NULL; v->next=g; return v; }
+
+void add_edge(Vertex* g, int src, int dst){ Vertex* s = find_vertex(g, src); if(!s) return; AdjNode* an = malloc(sizeof(AdjNode)); an->dest = dst; an->next = s->head; s->head = an; }
+
+// Simple queue for BFS (store vertex ids)
+typedef struct Queue{ int items[1000]; int front, rear; } Queue;
+
+void qinit(Queue* q){ q->front=0; q->rear=-1; }
+void qpush(Queue* q, int v){ q->items[++q->rear]=v; }
+int qpop(Queue* q){ return q->items[q->front++]; }
+int qempty(Queue* q){ return q->front>q->rear; }
+
+void bfs(Vertex* g, int start){ // assume vertex ids are small non-negative but we will map
+    int visited[1000]={0}; Queue q; qinit(&q);
+    visited[start]=1; qpush(&q,start);
+    while(!qempty(&q)){
+        int u = qpop(&q);
+        printf("%d ", u);
+        Vertex* vu = find_vertex(g,u);
+        if(!vu) continue;
+        AdjNode* a = vu->head;
+        while(a){ if(!visited[a->dest]){ visited[a->dest]=1; qpush(&q,a->dest);} a=a->next; }
+    }
+    printf("\n");
+}
+
+int main(){
+    Vertex* graph=NULL; int n,m,u,v;
+    printf("Enter number of vertices: "); scanf("%d", &n);
+    for(int i=0;i<n;i++){ printf("Vertex id %d: ", i); scanf("%d", &u); graph = add_vertex(graph,u); }
+    printf("Enter number of edges: "); scanf("%d", &m);
+    for(int i=0;i<m;i++){ printf("Edge (src dst): "); scanf("%d %d", &u, &v); add_edge(graph,u,v); }
+    int s; printf("Start vertex for BFS: "); scanf("%d", &s);
+    printf("BFS order: "); bfs(graph,s);
+    return 0;
+}
+
+
+===== bst.c =====
+
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct BNode{ int data; struct BNode *left,*right; } BNode;
+
+BNode* newnode(int v){ BNode* p = malloc(sizeof(BNode)); p->data=v; p->left=p->right=NULL; return p; }
+
+BNode* insert(BNode* root, int v){ if(!root) return newnode(v); if(v < root->data) root->left = insert(root->left,v); else root->right = insert(root->right,v); return root; }
+
+void inorder(BNode* r){ if(r){ inorder(r->left); printf("%d ", r->data); inorder(r->right);} }
+void preorder(BNode* r){ if(r){ printf("%d ", r->data); preorder(r->left); preorder(r->right);} }
+void postorder(BNode* r){ if(r){ postorder(r->left); postorder(r->right); printf("%d ", r->data);} }
+
+BNode* search(BNode* r, int key){ if(!r) return NULL; if(r->data==key) return r; if(key < r->data) return search(r->left,key); return search(r->right,key); }
+
+int main(){
+    BNode* root = NULL; int ch,val;
+    while(1){
+        printf("\n--- BST Menu ---\n1-Insert\n2-Inorder\n3-Preorder\n4-Postorder\n5-Search\n0-Exit\nChoose: "); scanf("%d", &ch);
+        if(ch==0) break;
+        switch(ch){
+            case 1: printf("Val: "); scanf("%d", &val); root = insert(root,val); break;
+            case 2: inorder(root); printf("\n"); break;
+            case 3: preorder(root); printf("\n"); break;
+            case 4: postorder(root); printf("\n"); break;
+            case 5: printf("Key: "); scanf("%d", &val); BNode* res=search(root,val); if(res) printf("Found\n"); else printf("Not Found\n"); break;
+            default: printf("Invalid\n");
+        }
+    }
+    return 0;
+}
+
+
+===== circular_linked.c =====
+
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct CNode{ int data; struct CNode *next; } CNode;
+
+CNode* insert_end(CNode* tail, int val){ CNode* p=malloc(sizeof(CNode)); p->data=val; if(!tail){ p->next=p; return p; } p->next = tail->next; tail->next = p; return p; }
+
+CNode* insert_pos(CNode* tail, int val, int pos){ if(!tail || pos<=1){ CNode* p=malloc(sizeof(CNode)); p->data=val; if(!tail){ p->next=p; return p; } p->next = tail->next; tail->next = p; return tail; } CNode* cur = tail->next; int i=1; while(cur!=tail && i<pos-1){ cur=cur->next; i++; } CNode* p=malloc(sizeof(CNode)); p->data=val; p->next=cur->next; cur->next=p; if(cur==tail) return p; return tail; }
+
+CNode* delete_pos(CNode* tail, int pos){ if(!tail) return NULL; CNode *head = tail->next; if(pos==1){ if(head==tail){ free(head); return NULL; } tail->next = head->next; free(head); return tail; } CNode* cur=head; for(int i=1;i<pos-1 && cur->next!=head;i++) cur=cur->next; CNode* rem=cur->next; if(rem==tail) tail=cur; cur->next=rem->next; free(rem); return tail; }
+
+CNode* reverse(CNode* tail){ if(!tail || tail->next==tail) return tail; CNode *prev=NULL,*cur=tail->next,*next, *head = tail->next; do{ next=cur->next; cur->next = prev?prev:NULL; prev = cur; cur=next; }while(cur!=head);
+    // re-link
+    head->next = prev;
+    // find new tail
+    CNode* t = prev; while(t->next) t=t->next; return t;
+}
+
+CNode* concatenate(CNode* t1, CNode* t2){ if(!t1) return t2; if(!t2) return t1; CNode* h1 = t1->next; CNode* h2 = t2->next; t1->next = h2; t2->next = h1; return t2; }
+
+void display(CNode* tail){ if(!tail){ printf("Empty\n"); return;} CNode* cur = tail->next; do{ printf("%d -> ", cur->data); cur = cur->next; } while(cur!=tail->next); printf("(back to head)\n"); }
+
+int main(){
+    CNode *t1=NULL,*t2=NULL; int ch,val,pos;
+    while(1){
+        printf("\n--- Circular Linked List Menu ---\n1-Insert End (t1)\n2-Insert Pos (t1)\n3-Delete Pos (t1)\n4-Reverse (t1)\n5-Concatenate t2 into t1\n6-Display t1\n7-Insert End (t2)\n0-Exit\nChoose: ");
+        scanf("%d", &ch);
+        if(ch==0) break;
+        switch(ch){
+            case 1: printf("Val: "); scanf("%d", &val); t1=insert_end(t1,val); break;
+            case 2: printf("Val Pos: "); scanf("%d %d", &val, &pos); t1=insert_pos(t1,val,pos); break;
+            case 3: printf("Pos: "); scanf("%d", &pos); t1=delete_pos(t1,pos); break;
+            case 4: t1=reverse(t1); break;
+            case 5: t1=concatenate(t1,t2); t2=NULL; break;
+            case 6: display(t1); break;
+            case 7: printf("Val: "); scanf("%d", &val); t2=insert_end(t2,val); break;
+            default: printf("Invalid\n");
+        }
+    }
+    return 0;
+}
+
+
+===== dfs.c =====
+
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct AdjNode{ int dest; struct AdjNode* next; } AdjNode;
+
+typedef struct Vertex{ int id; AdjNode* head; struct Vertex* next; } Vertex;
+
+Vertex* find_vertex(Vertex* g, int id){ while(g){ if(g->id==id) return g; g=g->next; } return NULL; }
+Vertex* add_vertex(Vertex* g, int id){ if(find_vertex(g,id)) return g; Vertex* v = malloc(sizeof(Vertex)); v->id=id; v->head=NULL; v->next=g; return v; }
+void add_edge(Vertex* g, int src, int dst){ Vertex* s = find_vertex(g, src); if(!s) return; AdjNode* an = malloc(sizeof(AdjNode)); an->dest = dst; an->next = s->head; s->head = an; }
+
+void dfs_util(Vertex* g, int u, int visited[]){ visited[u]=1; printf("%d ", u);
+    Vertex* vu = find_vertex(g,u);
+    if(!vu) return;
+    AdjNode* a = vu->head; while(a){ if(!visited[a->dest]) dfs_util(g, a->dest, visited); a=a->next; }
+}
+
+void dfs(Vertex* g, int start){ int visited[1000]={0}; dfs_util(g,start,visited); printf("\n"); }
+
+int main(){
+    Vertex* graph=NULL; int n,m,u,v;
+    printf("Enter number of vertices: "); scanf("%d", &n);
+    for(int i=0;i<n;i++){ printf("Vertex id %d: ", i); scanf("%d", &u); graph = add_vertex(graph,u); }
+    printf("Enter number of edges: "); scanf("%d", &m);
+    for(int i=0;i<m;i++){ printf("Edge (src dst): "); scanf("%d %d", &u, &v); add_edge(graph,u,v); }
+    int s; printf("Start vertex for DFS: "); scanf("%d", &s);
+    printf("DFS order: "); dfs(graph,s);
+    return 0;
+}
+
+
+===== dijkstra.c =====
+
+#include <stdio.h>
+#include <limits.h>
+
+int minDistance(int dist[], int sptSet[], int V){
+    int min = INT_MAX, min_index=-1;
+    for(int v=0; v<V; v++) if(!sptSet[v] && dist[v]<=min){ min=dist[v]; min_index=v; }
+    return min_index;
+}
+
+void dijkstra(int graph[][50], int V, int src){
+    int dist[50]; int sptSet[50]={0};
+    for(int i=0;i<V;i++) dist[i]=INT_MAX; dist[src]=0;
+    for(int count=0; count<V-1; count++){
+        int u = minDistance(dist, sptSet, V);
+        if(u==-1) break;
+        sptSet[u]=1;
+        for(int v=0; v<V; v++) if(!sptSet[v] && graph[u][v] && dist[u]!=INT_MAX && dist[u]+graph[u][v]<dist[v]) dist[v] = dist[u]+graph[u][v];
+    }
+    printf("Vertex   Distance from Source\n");
+    for(int i=0;i<V;i++) printf("%d \t %d\n", i, dist[i]==INT_MAX? -1: dist[i]);
+}
+
+int main(){
+    int V; printf("Enter number of vertices (<=50): "); scanf("%d", &V);
+    int graph[50][50];
+    for(int i=0;i<V;i++) for(int j=0;j<V;j++) graph[i][j]=0;
+    printf("Enter adjacency matrix (0 for no edge).\n");
+    for(int i=0;i<V;i++) for(int j=0;j<V;j++) scanf("%d", &graph[i][j]);
+    int src; printf("Enter source vertex index: "); scanf("%d", &src);
+    dijkstra(graph,V,src);
+    return 0;
+}
+
+
+===== doubly_linked.c =====
+
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct DNode{ int data; struct DNode *prev,*next; } DNode;
+
+DNode* insert_end(DNode* head, int val){ DNode* p=malloc(sizeof(DNode)); p->data=val; p->next=NULL; p->prev=NULL; if(!head) return p; DNode* t=head; while(t->next) t=t->next; t->next=p; p->prev=t; return head; }
+
+DNode* insert_pos(DNode* head,int val,int pos){ DNode* p=malloc(sizeof(DNode)); p->data=val; p->prev=p->next=NULL; if(pos<=1){ p->next=head; if(head) head->prev=p; return p; } DNode* t=head; for(int i=1;i<pos-1 && t;i++) t=t->next; if(!t) return head; p->next=t->next; p->prev=t; if(t->next) t->next->prev=p; t->next=p; return head; }
+
+DNode* delete_pos(DNode* head,int pos){ if(!head) return NULL; DNode* t=head; if(pos==1){ head=head->next; if(head) head->prev=NULL; free(t); return head; } for(int i=1;i<pos && t;i++) t=t->next; if(!t) return head; t->prev->next=t->next; if(t->next) t->next->prev=t->prev; free(t); return head; }
+
+DNode* reverse(DNode* head){ DNode* cur=head; DNode* temp=NULL; while(cur){ temp=cur->prev; cur->prev=cur->next; cur->next=temp; cur=cur->prev; } if(temp) head=temp->prev; return head; }
+
+DNode* concatenate(DNode* a, DNode* b){ if(!a) return b; DNode* t=a; while(t->next) t=t->next; t->next=b; if(b) b->prev=t; return a; }
+
+void display(DNode* head){ if(!head){ printf("Empty\n"); return;} while(head){ printf("%d <-> ", head->data); head=head->next; } printf("NULL\n"); }
+
+int main(){
+    DNode *h1=NULL,*h2=NULL; int ch,val,pos;
+    while(1){
+        printf("\n--- Doubly Linked List Menu ---\n1-Insert End (h1)\n2-Insert Pos (h1)\n3-Delete Pos (h1)\n4-Reverse (h1)\n5-Concatenate h2 into h1\n6-Display h1\n7-Insert End (h2)\n0-Exit\nChoose: ");
+        scanf("%d", &ch);
+        if(ch==0) break;
+        switch(ch){
+            case 1: printf("Val: "); scanf("%d", &val); h1=insert_end(h1,val); break;
+            case 2: printf("Val Pos: "); scanf("%d %d", &val, &pos); h1=insert_pos(h1,val,pos); break;
+            case 3: printf("Pos: "); scanf("%d", &pos); h1=delete_pos(h1,pos); break;
+            case 4: h1=reverse(h1); break;
+            case 5: h1=concatenate(h1,h2); h2=NULL; break;
+            case 6: display(h1); break;
+            case 7: printf("Val: "); scanf("%d", &val); h2=insert_end(h2,val); break;
+            default: printf("Invalid\n");
+        }
+    }
+    return 0;
+}
+
+
+===== graph_adjlist.c =====
+
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct AdjNode{ int dest; struct AdjNode* next; } AdjNode;
+
+typedef struct Vertex{ int id; AdjNode* head; struct Vertex* next; } Vertex;
+
+Vertex* find_vertex(Vertex* g, int id){ while(g){ if(g->id==id) return g; g=g->next; } return NULL; }
+
+Vertex* add_vertex(Vertex* g, int id){ if(find_vertex(g,id)) return g; Vertex* v = malloc(sizeof(Vertex)); v->id=id; v->head=NULL; v->next=g; return v; }
+
+void add_edge(Vertex* g, int src, int dst){ Vertex* s = find_vertex(g, src); Vertex* d = find_vertex(g, dst); if(!s || !d){ printf("Src or dst vertex missing\n"); return; } AdjNode* an = malloc(sizeof(AdjNode)); an->dest = dst; an->next = s->head; s->head = an; }
+
+void remove_edge(Vertex* g, int src, int dst){ Vertex* s = find_vertex(g, src); if(!s) return; AdjNode *cur=s->head,*prev=NULL; while(cur){ if(cur->dest==dst){ if(prev) prev->next=cur->next; else s->head=cur->next; free(cur); return;} prev=cur; cur=cur->next; } }
+
+Vertex* remove_vertex(Vertex* g, int id){
+    Vertex *cur=g,*prev=NULL;
+    while(cur){ remove_edge(g, cur->id, id); cur=cur->next; }
+    cur=g; while(cur){ if(cur->id==id) break; prev=cur; cur=cur->next; }
+    if(!cur) return g;
+    if(prev) prev->next = cur->next; else g = cur->next;
+    AdjNode* a = cur->head; while(a){ AdjNode* t=a; a=a->next; free(t);} free(cur); return g; }
+
+void display_graph(Vertex* g){ Vertex* v=g; while(v){ printf("%d: ", v->id); AdjNode* a=v->head; while(a){ printf("%d -> ", a->dest); a=a->next; } printf("NULL\n"); v=v->next; } }
+
+int main(){
+    Vertex* graph=NULL; int ch;
+    while(1){
+        printf("\n--- Graph Menu (Adjacency List) ---\n1-Add Vertex\n2-Add Edge\n3-Remove Edge\n4-Remove Vertex\n5-Display\n0-Exit\nChoose: "); scanf("%d", &ch);
+        if(ch==0) break;
+        int u,v;
+        switch(ch){
+            case 1: printf("Vertex id: "); scanf("%d", &u); graph = add_vertex(graph,u); break;
+            case 2: printf("Src Dst: "); scanf("%d %d", &u, &v); add_edge(graph,u,v); break;
+            case 3: printf("Src Dst: "); scanf("%d %d", &u, &v); remove_edge(graph,u,v); break;
+            case 4: printf("Vertex id: "); scanf("%d", &u); graph = remove_vertex(graph,u); break;
+            case 5: display_graph(graph); break;
+            default: printf("Invalid\n");
+        }
+    }
+    return 0;
+}
+
+
+===== searching.c =====
+
+#include <stdio.h>
+#include <stdlib.h>
+
+int linear_search(int arr[], int n, int key){
+    for(int i=0;i<n;i++) if(arr[i]==key) return i;
+    return -1;
+}
+
+int binary_search(int arr[], int n, int key){
+    int l=0, r=n-1;
+    while(l<=r){
+        int m = l + (r-l)/2;
+        if(arr[m]==key) return m;
+        if(arr[m]<key) l = m+1;
+        else r = m-1;
+    }
+    return -1;
+}
+
+int main(){
+    int n; printf("Enter number of elements: "); scanf("%d", &n);
+    int *a = malloc(sizeof(int)*n);
+    printf("Enter %d integers (sorted for binary search):\n", n);
+    for(int i=0;i<n;i++) scanf("%d", &a[i]);
+    int key; printf("Enter key to search: "); scanf("%d", &key);
+    int idx = linear_search(a,n,key);
+    if(idx!=-1) printf("Linear: Found at index %d\n", idx);
+    else printf("Linear: Not found\n");
+    idx = binary_search(a,n,key);
+    if(idx!=-1) printf("Binary: Found at index %d\n", idx);
+    else printf("Binary: Not found\n");
+    free(a);
+    return 0;
+}
+
+
+===== singly_linked.c =====
+
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct Node{ int data; struct Node *next; } Node;
+
+Node* insert_end(Node* head, int val){ Node* p = malloc(sizeof(Node)); p->data=val; p->next=NULL; if(!head) return p; Node* t=head; while(t->next) t=t->next; t->next=p; return head; }
+
+Node* insert_pos(Node* head, int val, int pos){ Node* p=malloc(sizeof(Node)); p->data=val; if(pos<=1){ p->next=head; return p; } Node* t=head; for(int i=1;i<pos-1 && t;i++) t=t->next; if(!t){ p->next=NULL; return head?head:p; } p->next=t->next; t->next=p; return head; }
+
+Node* delete_pos(Node* head, int pos){ if(!head) return NULL; Node* t=head; if(pos==1){ head=head->next; free(t); return head; } Node* prev=NULL; for(int i=1;i<pos && t;i++){ prev=t; t=t->next; } if(!t) return head; prev->next=t->next; free(t); return head; }
+
+Node* reverse(Node* head){ Node *prev=NULL,*cur=head,*next=NULL; while(cur){ next=cur->next; cur->next=prev; prev=cur; cur=next; } return prev; }
+
+Node* concatenate(Node* a, Node* b){ if(!a) return b; Node* t=a; while(t->next) t=t->next; t->next=b; return a; }
+
+void display(Node* head){ if(!head){ printf("Empty\n"); return;} while(head){ printf("%d -> ", head->data); head=head->next; } printf("NULL\n"); }
+
+int main(){
+    Node *head1=NULL, *head2=NULL; int ch;
+    while(1){
+        printf("\n--- Singly Linked List Menu ---\n1-Create/Insert End (list1)\n2-Insert at Pos (list1)\n3-Delete at Pos (list1)\n4-Reverse (list1)\n5-Concatenate list2 into list1\n6-Display list1\n7-Create/Insert End (list2)\n0-Exit\nChoose: ");
+        scanf("%d", &ch);
+        if(ch==0) break;
+        int val,pos;
+        switch(ch){
+            case 1: printf("Value: "); scanf("%d", &val); head1 = insert_end(head1,val); break;
+            case 2: printf("Value and Position: "); scanf("%d %d", &val, &pos); head1 = insert_pos(head1,val,pos); break;
+            case 3: printf("Position to delete: "); scanf("%d", &pos); head1 = delete_pos(head1,pos); break;
+            case 4: head1 = reverse(head1); break;
+            case 5: head1 = concatenate(head1, head2); head2 = NULL; break;
+            case 6: display(head1); break;
+            case 7: printf("Value for list2: "); scanf("%d", &val); head2 = insert_end(head2,val); break;
+            default: printf("Invalid\n");
+        }
+    }
+    return 0;
+}
+
+
+===== BIS sorting.c =====
+
+#include <stdio.h>
+#include <stdlib.h>
+
+void bubble_sort(int a[], int n){
+    for(int i=0;i<n-1;i++){
+        for(int j=0;j<n-i-1;j++){
+            if(a[j]>a[j+1]){int t=a[j];a[j]=a[j+1];a[j+1]=t;}
+        }
+    }
+}
+
+void selection_sort(int a[], int n){
+    for(int i=0;i<n-1;i++){
+        int min=i;
+        for(int j=i+1;j<n;j++) if(a[j]<a[min]) min=j;
+        int t=a[i]; a[i]=a[min]; a[min]=t;
+    }
+}
+
+void insertion_sort(int a[], int n){
+    for(int i=1;i<n;i++){
+        int key=a[i], j=i-1;
+        while(j>=0 && a[j]>key){ a[j+1]=a[j]; j--; }
+        a[j+1]=key;
+    }
+}
+
+void print_arr(int a[], int n){ for(int i=0;i<n;i++) printf("%d ", a[i]); printf("\n"); }
+
+int main(){
+    int n; printf("Enter n: "); scanf("%d", &n);
+    int *a = malloc(sizeof(int)*n);
+    printf("Enter elements:\n"); for(int i=0;i<n;i++) scanf("%d", &a[i]);
+    int choice;
+    printf("Choose: 1-Bubble 2-Selection 3-Insertion: "); scanf("%d", &choice);
+    if(choice==1) bubble_sort(a,n);
+    else if(choice==2) selection_sort(a,n);
+    else insertion_sort(a,n);
+    printf("Sorted array:\n"); print_arr(a,n);
+    free(a);
+    return 0;
+}
+
+
+===== MQ sorting.c =====
+
+#include <stdio.h>
+#include <stdlib.h>
+
+void merge(int a[], int l, int m, int r){
+    int n1=m-l+1, n2=r-m;
+    int *L = malloc(n1*sizeof(int));
+    int *R = malloc(n2*sizeof(int));
+    for(int i=0;i<n1;i++) L[i]=a[l+i];
+    for(int j=0;j<n2;j++) R[j]=a[m+1+j];
+    int i=0,j=0,k=l;
+    while(i<n1 && j<n2){
+        if(L[i]<=R[j]) a[k++]=L[i++]; else a[k++]=R[j++];
+    }
+    while(i<n1) a[k++]=L[i++];
+    while(j<n2) a[k++]=R[j++];
+    free(L); free(R);
+}
+
+void merge_sort(int a[], int l, int r){ if(l<r){ int m=(l+r)/2; merge_sort(a,l,m); merge_sort(a,m+1,r); merge(a,l,m,r);} }
+
+int partition(int a[], int l, int h){
+    int pivot=a[h]; int i=l-1;
+    for(int j=l;j<h;j++){
+        if(a[j]<=pivot){ i++; int t=a[i]; a[i]=a[j]; a[j]=t; }
+    }
+    int t=a[i+1]; a[i+1]=a[h]; a[h]=t; return i+1;
+}
+
+void quick_sort(int a[], int l, int h){ if(l<h){int p=partition(a,l,h); quick_sort(a,l,p-1); quick_sort(a,p+1,h);} }
+
+void print_arr(int a[], int n){ for(int i=0;i<n;i++) printf("%d ", a[i]); printf("\n"); }
+
+int main(){
+    int n; printf("Enter n: "); scanf("%d", &n);
+    int *a = malloc(sizeof(int)*n);
+    printf("Enter elements:\n"); for(int i=0;i<n;i++) scanf("%d", &a[i]);
+    int c; printf("Choose: 1-MergeSort 2-QuickSort: "); scanf("%d", &c);
+    if(c==1) merge_sort(a,0,n-1);
+    else quick_sort(a,0,n-1);
+    printf("Sorted array:\n"); print_arr(a,n);
+    free(a); return 0;
+}
+
+

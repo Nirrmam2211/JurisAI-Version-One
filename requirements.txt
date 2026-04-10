@@ -1,0 +1,13 @@
+langchain
+streamlit
+streamlit_chat
+chromadb
+pypdf
+langchain_community
+langchain_core
+langchain_text_splitters
+langchain-ollama
+scikit-learn
+nltk
+bcrypt
+ollama
